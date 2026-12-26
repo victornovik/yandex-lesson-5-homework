@@ -34,7 +34,11 @@ minikube start -p %PD_PROFILE% --driver=docker --kubernetes-version=v1.36.1 --cp
 kubectl get nodes
 ```
 
-Чтобы остановить кластер с сохранением данных, используйте `minikube -p %PD_PROFILE% stop`.
+Чтобы остановить кластер с сохранением данных, используйте
+
+```cmd
+minikube -p %PD_PROFILE% stop
+```
 
 ## 3. Создать пространства имён и применить RBAC
 
