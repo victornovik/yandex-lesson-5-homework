@@ -1,0 +1,134 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: cluster-observer
+subjects:
+  - kind: Group
+    name: pd-platform-readers
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: victor
+    namespace: pd-rbac-users
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-observer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: domain-observer
+  namespace: pd-sales
+subjects:
+  - kind: Group
+    name: pd-sales-developers
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: anna
+    namespace: pd-rbac-users
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: domain-observer
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-configurator
+  namespace: pd-sales
+subjects:
+  - kind: Group
+    name: pd-platform-configurators
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: dmitry
+    namespace: pd-rbac-users
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: platform-configurator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-configurator
+  namespace: pd-housing
+subjects:
+  - kind: Group
+    name: pd-platform-configurators
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: dmitry
+    namespace: pd-rbac-users
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: platform-configurator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-configurator
+  namespace: pd-finance
+subjects:
+  - kind: Group
+    name: pd-platform-configurators
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: dmitry
+    namespace: pd-rbac-users
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: platform-configurator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-configurator
+  namespace: pd-data
+subjects:
+  - kind: Group
+    name: pd-platform-configurators
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: dmitry
+    namespace: pd-rbac-users
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: platform-configurator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: platform-configurator
+  namespace: pd-integrations
+subjects:
+  - kind: Group
+    name: pd-platform-configurators
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: dmitry
+    namespace: pd-rbac-users
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: platform-configurator
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: smart-home-secret-reader
+  namespace: pd-integrations
+subjects:
+  - kind: Group
+    name: pd-housing-secret-operators
+    apiGroup: rbac.authorization.k8s.io
+  - kind: ServiceAccount
+    name: olga
+    namespace: pd-rbac-users
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: smart-home-secret-reader
