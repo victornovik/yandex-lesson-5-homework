@@ -1,0 +1,126 @@
+@startuml
+!include <C4/C4_Container>
+title PropDevelopment — контейнеры после интеграции «Умного дома»
+LAYOUT_LEFT_RIGHT()
+
+AddElementTag("new", $bgColor="#216C60", $fontColor="#FFFFFF", $legendText="Новый контейнер PropDevelopment")
+AddElementTag("changed", $bgColor="#60458A", $fontColor="#FFFFFF", $legendText="Измененный контейнер PropDevelopment")
+AddElementTag("new_external", $bgColor="#725336", $fontColor="#FFFFFF", $legendText="Новая внешняя система")
+AddRelTag("new", $lineColor="#216C60", $textColor="#216C60", $legendText="Новый поток")
+AddRelTag("changed", $lineColor="#60458A", $textColor="#60458A", $legendText="Измененный поток")
+
+Person(resident, "Собственник или жилец")
+Person(visitor, "Посетитель")
+Person(manager, "Сотрудник управляющей компании")
+Person(buyer, "Покупатель")
+Person(salesManager, "Менеджер продаж")
+Person(accountant, "Бухгалтер")
+Person(analyst, "Бизнес-аналитик / BI-аналитик")
+
+System_Ext(partner, "Платформа партнёра «Умный дом»", "API управления, выдача сервисных токенов, доставка команд и видеосеансы.", $tags="new_external")
+System_Ext(site, "Объектовый контур партнёра", "Домофон, шлагбаум, распознавание и локальная проверка допусков. Биометрические шаблоны хранятся здесь.", $tags="new_external")
+System_Ext(push, "Push-службы iOS и Android", "Доставка уведомлений о вызовах.", $tags="new_external")
+System_Ext(utilities, "Поставщики и управляющие компании ЖКУ")
+System_Ext(payment, "Платёжная система")
+System_Ext(state, "Государственные регистрационные органы")
+
+System_Boundary(prop, "PropDevelopment") {
+    Boundary(housing, "ЖКУ и сервисы для жильцов", "Домен") {
+        Container(app, "Текущее мобильное приложение", "iOS / Android", "ЖКУ, видеовызовы, открытие двери и шлагбаума, управление допусками.", $tags="changed")
+        Container(tenant, "tenant-core-app", "Kotlin / Spring Boot", "Услуги ЖКУ. Проверка прав на объект, управление пользовательскими операциями и доставка вызовов.", $tags="changed")
+        ContainerDb(tenantDb, "tenant-core-db", "PostgreSQL", "Данные сервисов ЖКУ.")
+        Container(tenantCrm, "CRM собственников", "Kotlin / Spring Boot", "Профили, привязки жильцов к объектам и подтверждения согласий.", $tags="changed")
+        ContainerDb(tenantCrmDb, "crm-tenant-db", "PostgreSQL", "Профили, привязки к объектам и подтверждения согласий.", $tags="changed")
+        Container(integration, "Интеграционный сервис «Умный дом»", "Сервис", "Сопоставляет идентификаторы, синхронизирует допуски, обрабатывает команды и события.", $tags="new")
+        ContainerDb(integrationDb, "БД интеграции «Умный дом»", "PostgreSQL", "Привязки, ссылки на согласия, состояния операций и аудит. Без шаблонов лиц и номеров машин.", $tags="new")
+        Container(gateway, "Шлюз партнёрского API", "API-шлюз", "Принимает вебхуки, маршрутизирует разрешённые запросы и проверяет сервисный доступ.", $tags="new")
+    }
+
+    Boundary(identity, "Управление доступом", "Общие сервисы") {
+        Container(auth, "auth-service-1", "Keycloak", "Аутентификация покупателей и жильцов; отдельный сервисный клиент для вебхуков партнёра.", $tags="changed")
+        ContainerDb(authDb, "auth-db-1", "PostgreSQL", "Данные клиентской аутентификации.")
+        Container(ad, "Корпоративная служба каталогов", "Active Directory", "Аутентификация сотрудников прикладных систем.")
+    }
+
+    Boundary(sales, "Витрина и сервисы продаж", "Домен") {
+        Container(storefront, "Витрина продаж", "JavaScript / React", "Подбор и бронирование недвижимости.")
+        Container(estate, "client-mart-estate-app", "Kotlin / Spring Boot", "Каталог объектов.")
+        ContainerDb(estateDb, "client-mart-estate-db", "PostgreSQL", "Объекты недвижимости.")
+        Container(deal, "client-mart-app", "Kotlin / Spring Boot", "Бронирования и онлайн-сделки.")
+        ContainerDb(dealDb, "client-mart-db", "PostgreSQL", "Данные об объектах и сделках.")
+        Container(tour, "client-tour-app", "Kotlin / Spring Boot", "Онлайн-туры.")
+        ContainerDb(tourDb, "client-tour-db", "PostgreSQL", "Данные онлайн-туров.")
+        Container(salesCrm, "client-crm-app", "CRM", "Данные и профили покупателей.")
+        ContainerDb(salesCrmDb, "crm-db", "MS SQL Server", "Данные CRM продаж.")
+    }
+
+    Boundary(finance, "Финансы", "Домен") {
+        Container(ledger, "accountant-service-1", "Система финансового учёта", "Бухгалтерские операции.")
+        ContainerDb(ledgerDb, "БД финансового учёта", "PostgreSQL", "В исходной схеме также подписана auth-db-1; фактический экземпляр требует сверки.")
+        Container(financeAd, "Служба каталогов финансового контура", "Active Directory", "Аутентификация в системе финансового учёта.")
+    }
+
+    Boundary(data, "Данные и аналитика", "Домен") {
+        ContainerDb(warehouse, "Хранилище данных", "Greenplum", "Данные продаж и ЖКУ, BI и отчётность. Без новых допусков и согласий.")
+        ContainerDb(warehouseStorage, "DWH-хранилище", "S3", "Объектное хранилище DWH.")
+    }
+}
+
+Rel(resident, app, "Вызовы и допуски")
+Rel(visitor, site, "Звонит в квартиру")
+Rel(resident, site, "Вход по лицу, въезд по номеру")
+Rel(manager, tenantCrm, "Подтверждает проживание")
+
+Rel(app, auth, "Вход пользователя", $tags="changed")
+Rel(app, tenant, "ЖКУ, команды, допуски", "REST", $tags="changed")
+Rel(app, tenantCrm, "Профиль жильца", "REST")
+Rel(tenant, tenantDb, "Данные ЖКУ", "JDBC")
+Rel(tenant, tenantCrm, "Права жильца и согласия", "REST", $tags="changed")
+Rel(tenantCrm, tenantCrmDb, "Профили и привязки", "JDBC", $tags="changed")
+Rel(tenantCrm, ad, "Вход сотрудников")
+Rel(tenant, utilities, "Обмен данными ЖКУ")
+Rel(tenant, payment, "Оплата ЖКУ")
+
+Rel(tenant, integration, "Команды и изменения прав", "REST", $tags="new")
+Rel(integration, integrationDb, "Привязки, статусы, аудит", "JDBC", $tags="new")
+Rel(integration, gateway, "Команды, допуски, билеты", "REST", $tags="new")
+Rel(gateway, integration, "Проверенные вебхуки", "REST", $tags="new")
+Rel(integration, tenant, "Вызовы и статусы", "REST", $tags="new")
+Rel(gateway, partner, "Команды и допуски", "REST", $tags="new")
+Rel(partner, gateway, "Токен и вебхуки", "REST", $tags="new")
+Rel(gateway, auth, "Токен для партнёра", $tags="new")
+Rel(app, partner, "Видео по билету", "WebRTC", $tags="new")
+Rel(site, partner, "Управление и видео", "WebRTC", $tags="new")
+Rel(tenant, push, "Идентификатор вызова", $tags="new")
+Rel(push, app, "Уведомление о вызове", $tags="new")
+Rel(auth, authDb, "Данные аутентификации", "JDBC")
+
+Rel(buyer, storefront, "Подбор и бронирование")
+Rel(salesManager, salesCrm, "Профили клиентов")
+Rel(storefront, auth, "Регистрация и вход", "REST")
+Rel(storefront, estate, "Карточки объектов", "REST")
+Rel(storefront, deal, "Бронирования и сделки", "REST")
+Rel(storefront, tour, "Запуск онлайн-тура", "REST")
+Rel(deal, tour, "Каталог для туров")
+Rel(deal, salesCrm, "Регистрация и профиль", "REST")
+Rel(deal, state, "Сведения о сделках")
+Rel(estate, estateDb, "Данные объектов", "JDBC")
+Rel(deal, dealDb, "Данные сделок", "JDBC")
+Rel(tour, tourDb, "Данные туров", "JDBC")
+Rel(salesCrm, salesCrmDb, "Профили покупателей", "JDBC")
+Rel(salesCrm, ad, "Вход сотрудников")
+
+Rel(accountant, ledger, "Бухгалтерский учёт")
+Rel(ledger, ledgerDb, "Бухгалтерские записи")
+Rel(ledger, financeAd, "Вход бухгалтера")
+
+Rel(estateDb, warehouse, "Выгрузка объектов")
+Rel(dealDb, warehouse, "Выгрузка сделок")
+Rel(salesCrmDb, warehouse, "Данные CRM продаж")
+Rel(tenantDb, warehouse, "Выгрузка данных ЖКУ")
+Rel(tenantCrmDb, warehouse, "Данные CRM без допусков и согласий", $tags="changed")
+Rel(analyst, warehouse, "Анализ и отчёты")
+Rel(analyst, ad, "Вход аналитика")
+Rel(warehouse, warehouseStorage, "Хранение данных DWH", "S3")
+
+@enduml
