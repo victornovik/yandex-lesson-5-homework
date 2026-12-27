@@ -68,3 +68,17 @@ kubectl exec back-end-api-app -- wget -qO- -T 2 http://admin-front-end-app
 kubectl exec admin-front-end-app -- wget -qO- -T 2 http://back-end-api-app
 kubectl exec admin-back-end-api-app -- wget -qO- -T 2 http://front-end-app
 ```
+
+## 6. Удаление кластера
+
+Чтобы остановить кластер с сохранением данных
+
+```cmd
+minikube -p %PD_PROFILE% stop
+```
+
+Чтобы полностью удалить кластер вместе с Docker-контейнером и его томами
+
+```cmd
+minikube delete -p %PD_PROFILE%
+```

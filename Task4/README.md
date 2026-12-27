@@ -34,12 +34,6 @@ minikube start -p %PD_PROFILE% --driver=docker --kubernetes-version=v1.36.1 --cp
 kubectl get nodes
 ```
 
-Чтобы остановить кластер с сохранением данных, используйте
-
-```cmd
-minikube -p %PD_PROFILE% stop
-```
-
 ## 3. Создать пространства имён и применить RBAC
 
 При повторном запуске пропустите создание уже существующих пространств имён и учётных записей.
@@ -93,4 +87,18 @@ kubectl --context=dmitry auth can-i patch limitranges -n kube-system
 kubectl --context=olga auth can-i get secrets/smart-home-partner-api -n pd-integrations
 kubectl --context=olga auth can-i get secrets/another-secret -n pd-integrations
 kubectl --context=olga auth can-i list secrets -n pd-integrations
+```
+
+## 6. Удаление кластера
+
+Чтобы остановить кластер с сохранением данных
+
+```cmd
+minikube -p %PD_PROFILE% stop
+```
+
+Чтобы полностью удалить кластер вместе с Docker-контейнером и его томами
+
+```cmd
+minikube delete -p %PD_PROFILE%
 ```
