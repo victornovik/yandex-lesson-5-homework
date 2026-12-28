@@ -1,0 +1,110 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: non-admin-api-allow
+spec:
+  podSelector:
+    matchLabels:
+      role: back-end-api
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: &peer
+        - podSelector:
+            matchLabels:
+              role: front-end
+      ports: &http
+        - protocol: TCP
+          port: 80
+  egress:
+    - to: *peer
+      ports: *http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: non-admin-ui-allow
+spec:
+  podSelector:
+    matchLabels:
+      role: front-end
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: &peer
+        - podSelector:
+            matchLabels:
+              role: back-end-api
+      ports: &http
+        - protocol: TCP
+          port: 80
+  egress:
+    - to: *peer
+      ports: *http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: admin-api-allow
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-back-end-api
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: &peer
+        - podSelector:
+            matchLabels:
+              role: admin-front-end
+      ports: &http
+        - protocol: TCP
+          port: 80
+  egress:
+    - to: *peer
+      ports: *http
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: admin-ui-allow
+spec:
+  podSelector:
+    matchLabels:
+      role: admin-front-end
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: &peer
+        - podSelector:
+            matchLabels:
+              role: admin-back-end-api
+      ports: &http
+        - protocol: TCP
+          port: 80
+  egress:
+    - to: *peer
+      ports: *http
+---
+# Благодаря этой полиси поды могут обращаться к сервисам по именам, например http://back-end-api-app
+# Разрешаем обращения к CoreDNS в kube-system на порт 53 для резолвинга имен.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-dns-allow
+spec:
+  podSelector:
+    matchExpressions:
+      - key: role
+        operator: In
+        values: [front-end, back-end-api, admin-front-end, admin-back-end-api]
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
